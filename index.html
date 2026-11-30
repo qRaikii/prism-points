@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PRISM ECO-SORT Points</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* PRISM look: deep space background, neon cyan accent, bin colours red / green / yellow, gold for rewards */
+  :root {
+    --bg: #03070e; --panel: #0a1420; --panel2: #0e1b2b; --line: #1c2c40;
+    --ink: #eaf6ff; --muted: #7f97ad; --cyan: #41e3ff; --violet: #9b6bff; --gold: #ffd166;
+    --red: #ff4d5e; --green: #2fe08a; --yellow: #ffc83d; --bad: #ff6b7a;
+    --display: "Chakra Petch", "Bahnschrift", "Segoe UI", sans-serif;
+    --body: "Inter", "Segoe UI", Arial, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: radial-gradient(1200px 500px at 50% -10%, #12234a 0%, var(--bg) 60%) fixed, var(--bg);
+    color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; min-height: 100vh;
+  }
+  body::after {   /* faint neon grid floor */
+    content: ""; position: fixed; inset: auto 0 0 0; height: 35vh; pointer-events: none; z-index: -1;
+    background-image: linear-gradient(rgba(65,227,255,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(65,227,255,.10) 1px, transparent 1px);
+    background-size: 44px 44px; transform: perspective(300px) rotateX(55deg); transform-origin: bottom;
+    mask-image: linear-gradient(to top, black, transparent);
+  }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 22px max(16px, env(safe-area-inset-left)) 60px; display: grid; gap: 16px; }
+  header { display: flex; align-items: center; gap: 12px; }
+  header svg { flex: none; filter: drop-shadow(0 0 6px rgba(65,227,255,.6)); }
+  .brand b { display: block; font-family: var(--display); font-size: 26px; letter-spacing: .28em; line-height: 1; }
+  .brand span { font-family: var(--display); font-size: 12px; letter-spacing: .35em; color: var(--cyan); }
+  header button { margin-left: auto; }
+  .card {
+    background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: 18px; padding: 18px;
+    clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+  }
+  h2 { margin: 0 0 10px; font-family: var(--display); font-size: 13px; letter-spacing: .25em; color: var(--muted); font-weight: 700; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+  input {
+    width: 100%; font: 500 16px var(--body); color: var(--ink); background: #050b14; border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px; outline: none;
+  }
+  input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(65,227,255,.18); }
+  button {
+    font: 700 15px var(--display); letter-spacing: .12em; border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer;
+    background: var(--cyan); color: #02131a; box-shadow: 0 0 18px rgba(65,227,255,.35);
+  }
+  button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); box-shadow: none; padding: 8px 12px; font-size: 12px; }
+  button:disabled { opacity: .5; cursor: wait; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .full { width: 100%; margin-top: 14px; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #050b14; padding: 5px; border-radius: 12px; }
+  .tabs button { background: transparent; color: var(--muted); box-shadow: none; }
+  .tabs button.on { background: var(--panel2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--cyan); }
+  .msg { border-radius: 12px; padding: 12px 14px; font-weight: 600; font-size: 15px; }
+  .msg small { display: block; font-weight: 400; opacity: .85; }
+  .msg.ok { background: rgba(47,224,138,.12); color: var(--green); border: 1px solid rgba(47,224,138,.35); }
+  .msg.bad { background: rgba(255,107,122,.12); color: var(--bad); border: 1px solid rgba(255,107,122,.35); }
+  .msg.info { background: rgba(65,227,255,.08); color: var(--cyan); border: 1px solid rgba(65,227,255,.3); }
+  .hello { font-family: var(--display); font-size: 20px; }
+  .points { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 8px; }
+  .points b { font-family: var(--display); font-size: 76px; line-height: 1; text-shadow: 0 0 22px rgba(65,227,255,.45); font-variant-numeric: tabular-nums; }
+  .points span { color: var(--muted); font-family: var(--display); letter-spacing: .2em; }
+  .bar { height: 12px; border-radius: 6px; background: #071222; border: 1px solid var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--violet)); box-shadow: 0 0 12px var(--cyan); transition: width .8s cubic-bezier(.2,.8,.2,1); }
+  .next { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .row { display: flex; gap: 8px; }
+  .row input { text-transform: uppercase; font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .15em; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  li:first-child { border-top: 0; }
+  .need { font-family: var(--display); color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .got { color: var(--gold); font-weight: 700; font-size: 13px; white-space: nowrap; text-shadow: 0 0 10px rgba(255,209,102,.5); }
+  .rank { font-family: var(--display); color: var(--muted); width: 26px; }
+  .me { color: var(--cyan); font-weight: 700; }
+  .empty { color: var(--muted); font-size: 14px; }
+  .note { color: var(--muted); font-size: 12.5px; text-align: center; }
+  .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; letter-spacing: .1em; }
+  [hidden] { display: none !important; }
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0 } 60% { transform: scale(1.15) } 100% { transform: scale(1); opacity: 1 } }
+  .pop { animation: pop .6s ease-out; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg width="44" height="40" viewBox="0 0 44 40" aria-hidden="true">
+      <polygon points="22,3 41,36 3,36" fill="rgba(65,227,255,.08)" stroke="#41e3ff" stroke-width="2.5" stroke-linejoin="round"/>
+      <line x1="22" y1="3" x2="22" y2="36" stroke="rgba(65,227,255,.4)" stroke-width="1.2"/>
+    </svg>
+    <div class="brand"><b>PRISM</b><span>ECO-SORT</span></div>
+    <button class="ghost" id="logout" hidden>LOG OUT</button>
+  </header>
+
+  <div id="banner" class="msg" hidden></div>
+
+  <!-- ===== LOG IN / SIGN UP ===== -->
+  <section id="authView" class="card" hidden>
+    <div class="tabs" role="tablist">
+      <button id="tabLogin" class="on" type="button">LOG IN</button>
+      <button id="tabSignup" type="button">SIGN UP</button>
+    </div>
+    <form id="authForm" autocomplete="on">
+      <div id="nameBox" hidden>
+        <label for="name">Your name</label>
+        <input id="name" maxlength="30" placeholder="e.g. Sara 11B" autocomplete="nickname">
+      </div>
+      <label for="email">Email</label>
+      <input id="email" type="email" required placeholder="you@example.com" autocomplete="email">
+      <label for="password">Password</label>
+      <input id="password" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="current-password">
+      <button id="authBtn" class="full" type="submit">LOG IN</button>
+    </form>
+  </section>
+
+  <!-- ===== MY POINTS ===== -->
+  <section id="homeView" hidden>
+    <div class="card">
+      <div class="hello" id="hello">Hi!</div>
+      <div class="points"><b id="points">0</b><span>POINTS</span></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="next" id="next">5 more points: Free water bottle</div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>ADD A CODE</h2>
+      <form id="codeForm" class="row">
+        <input id="code" maxlength="7" placeholder="K7P9X2Q" autocomplete="off" spellcheck="false" aria-label="Code from the bin">
+        <button type="submit" id="codeBtn">ADD</button>
+      </form>
+      <div class="note" style="text-align:left;margin-top:8px">Scan the QR code on the bin's screen, or type the 7-letter code shown under it.</div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>REWARDS</h2>
+      <ul id="rewards"></ul>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>LEADERBOARD</h2>
+      <ul id="board"><li class="empty">Loading…</li></ul>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>MY HISTORY</h2>
+      <ul id="history"><li class="empty">No points yet. Sort some waste at PRISM ECO-SORT!</li></ul>
+    </div>
+  </section>
+
+  <section id="setupView" class="card" hidden>
+    <h2>SETUP NEEDED</h2>
+    <p>Paste your Firebase settings into <b>FIREBASE_CONFIG</b> at the top of the script in <code>index.html</code>.</p>
+  </section>
+
+  <div class="note">Smarter Segregation, Greener Communities · School prototype</div>
+</div>
+
+<script type="module">
+// ======================= 1. PASTE YOUR FIREBASE SETTINGS HERE =======================
+const FIREBASE_CONFIG = {
+  apiKey: "PASTE_HERE",
+  authDomain: "PASTE_HERE",
+  projectId: "PASTE_HERE",
+  storageBucket: "PASTE_HERE",
+  messagingSenderId: "PASTE_HERE",
+  appId: "PASTE_HERE"
+};
+// =====================================================================================
+
+// Must match main.py on the bin and eco_display.py on the laptop
+const SECRET = "GREEN11";
+const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const REWARDS = [[5, "Free water bottle"], [10, "Free snack from the canteen"], [15, "Eco tote bag"],
+                 [20, "Plant a tree in your name"], [30, "Eco Champion certificate"]];
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, updateProfile }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, writeBatch, increment, serverTimestamp, onSnapshot, collection, query, orderBy, limit }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const show = (el, on) => { el.hidden = !on; };
+
+function check(body) {
+  let h = 7;
+  for (const c of body + SECRET) h = (h * 31 + c.charCodeAt(0)) % 1000003;
+  return ALPHABET[h % 32] + ALPHABET[Math.floor(h / 32) % 32];
+}
+const validCode = c => /^[A-HJ-NP-Z2-9]{7}$/.test(c) && check(c.slice(0, 5)) === c.slice(5);
+
+function banner(kind, title, sub) {
+  const b = $("banner");
+  b.className = "msg " + kind + " pop";
+  b.replaceChildren(Object.assign(document.createElement("span"), { textContent: title }));
+  if (sub) b.append(Object.assign(document.createElement("small"), { textContent: sub }));
+  b.hidden = false;
+  b.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// A code in the link (from the QR) is kept until the person is logged in
+try {
+  const fromLink = decodeURIComponent(location.hash.slice(1)).trim().toUpperCase();
+  if (fromLink) { sessionStorage.setItem("pendingCode", fromLink); history.replaceState(null, "", location.pathname + location.search); }
+} catch (e) {}
+const takePending = () => { try { const c = sessionStorage.getItem("pendingCode"); sessionStorage.removeItem("pendingCode"); return c; } catch (e) { return null; } };
+const hasPending = () => { try { return !!sessionStorage.getItem("pendingCode"); } catch (e) { return false; } };
+
+if (FIREBASE_CONFIG.apiKey === "PASTE_HERE") {
+  show($("setupView"), true);
+  throw new Error("Firebase settings not pasted yet");
+}
+
+const app = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let me = null, unsubs = [];
+
+// ---------- log in / sign up ----------
+let mode = "login";
+function setMode(m) {
+  mode = m;
+  $("tabLogin").classList.toggle("on", m === "login");
+  $("tabSignup").classList.toggle("on", m === "signup");
+  show($("nameBox"), m === "signup");
+  $("authBtn").textContent = m === "login" ? "LOG IN" : "CREATE ACCOUNT";
+  $("password").autocomplete = m === "login" ? "current-password" : "new-password";
+}
+$("tabLogin").onclick = () => setMode("login");
+$("tabSignup").onclick = () => setMode("signup");
+
+const friendly = e => ({
+  "auth/invalid-credential": "Wrong email or password.",
+  "auth/wrong-password": "Wrong email or password.",
+  "auth/user-not-found": "No account with that email. Tap SIGN UP.",
+  "auth/email-already-in-use": "That email already has an account. Tap LOG IN.",
+  "auth/weak-password": "Password must be at least 6 characters.",
+  "auth/invalid-email": "That email doesn't look right.",
+  "auth/network-request-failed": "No internet connection. Try again.",
+  "auth/too-many-requests": "Too many tries. Wait a minute and try again."
+}[e.code] || "Something went wrong: " + (e.code || e.message));
+
+$("authForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const btn = $("authBtn"); btn.disabled = true;
+  try {
+    const email = $("email").value.trim(), pass = $("password").value;
+    if (mode === "signup") {
+      const name = $("name").value.trim();
+      if (!name) { banner("bad", "Please enter your name."); return; }
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, { displayName: name });
+      await setDoc(doc(db, "users", cred.user.uid), { name, points: 0, created: serverTimestamp() });
+      banner("ok", "Welcome to PRISM ECO-SORT, " + name + "!", "Your account is ready.");
+    } else {
+      await signInWithEmailAndPassword(auth, email, pass);
+    }
+  } catch (e) {
+    banner("bad", friendly(e));
+  } finally { btn.disabled = false; }
+});
+
+$("logout").onclick = () => signOut(auth);
+
+// ---------- adding a code ----------
+async function claim(raw) {
+  const code = (raw || "").trim().toUpperCase();
+  if (!code) return;
+  if (!validCode(code)) { banner("bad", "That code isn't valid.", "Check the letters on the bin's screen and try again."); return; }
+  const codeRef = doc(db, "codes", code);
+  try {
+    const used = await getDoc(codeRef);
+    if (used.exists()) {
+      banner("bad", "Code already used.", used.data().uid === me.uid ? "You already collected this point." : "Someone already collected this point.");
+      return;
+    }
+    const batch = writeBatch(db);
+    batch.set(codeRef, { uid: me.uid, at: serverTimestamp() });
+    batch.update(doc(db, "users", me.uid), { points: increment(1), lastCode: code });
+    batch.set(doc(collection(db, "users", me.uid, "history")), { code, at: serverTimestamp() });
+    await batch.commit();
+    const p = (await getDoc(doc(db, "users", me.uid))).data().points;
+    const won = REWARDS.find(r => r[0] === p), next = REWARDS.find(r => r[0] > p);
+    banner("ok", "+1 POINT! Thanks for sorting.",
+      won ? "REWARD UNLOCKED: " + won[1] + "! Show this screen to your teacher." : next ? (next[0] - p) + " more for: " + next[1] : "You are an Eco Champion!");
+  } catch (e) {
+    banner("bad", e.code === "permission-denied" ? "Code already used." : "Couldn't add the code. Check your internet and try again.");
+  }
+}
+$("codeForm").addEventListener("submit", ev => { ev.preventDefault(); claim($("code").value); $("code").value = ""; });
+
+// ---------- drawing the screen ----------
+function drawPoints(p, name) {
+  $("hello").textContent = "Hi, " + (name || "recycler") + "!";
+  $("points").textContent = p;
+  const prev = Math.max(0, ...REWARDS.filter(r => r[0] <= p).map(r => r[0]));
+  const next = REWARDS.find(r => r[0] > p);
+  $("bar").style.width = (next ? (p - prev) / (next[0] - prev) * 100 : 100) + "%";
+  $("next").textContent = next ? (next[0] - p) + " more point" + (next[0] - p === 1 ? "" : "s") + ": " + next[1] : "All rewards unlocked. Eco Champion!";
+  const ul = $("rewards"); ul.replaceChildren();
+  for (const [need, name] of REWARDS) {
+    const li = document.createElement("li");
+    li.append(Object.assign(document.createElement("span"), { textContent: name }));
+    li.append(Object.assign(document.createElement("span"), p >= need
+      ? { className: "got", textContent: "UNLOCKED ✓" } : { className: "need", textContent: need + " PTS" }));
+    ul.append(li);
+  }
+}
+
+function listen(uid) {
+  unsubs.forEach(u => u()); unsubs = [];
+  unsubs.push(onSnapshot(doc(db, "users", uid), snap => {
+    if (snap.exists()) drawPoints(snap.data().points || 0, snap.data().name);
+  }));
+  unsubs.push(onSnapshot(query(collection(db, "users"), orderBy("points", "desc"), limit(10)), snap => {
+    const ul = $("board"); ul.replaceChildren();
+    let i = 0;
+    snap.forEach(d => {
+      i++;
+      const li = document.createElement("li");
+      const left = document.createElement("span");
+      left.append(Object.assign(document.createElement("span"), { className: "rank", textContent: "#" + i + " " }));
+      left.append(Object.assign(document.createElement("span"), { textContent: d.data().name || "Recycler", className: d.id === uid ? "me" : "" }));
+      li.append(left, Object.assign(document.createElement("span"), { className: "need", textContent: (d.data().points || 0) + " PTS" }));
+      ul.append(li);
+    });
+    if (!i) ul.append(Object.assign(document.createElement("li"), { className: "empty", textContent: "No one yet. Be the first!" }));
+  }));
+  unsubs.push(onSnapshot(query(collection(db, "users", uid, "history"), orderBy("at", "desc"), limit(15)), snap => {
+    const ul = $("history"); ul.replaceChildren();
+    snap.forEach(d => {
+      const t = d.data().at?.toDate?.();
+      const li = document.createElement("li");
+      li.append(Object.assign(document.createElement("span"), { className: "code", textContent: d.data().code }),
+                Object.assign(document.createElement("span"), { className: "need", textContent: t ? t.toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "just now" }));
+      ul.append(li);
+    });
+    if (snap.empty) ul.append(Object.assign(document.createElement("li"), { className: "empty", textContent: "No points yet. Sort some waste at PRISM ECO-SORT!" }));
+  }));
+}
+
+onAuthStateChanged(auth, async user => {
+  me = user;
+  show($("authView"), !user);
+  show($("homeView"), !!user);
+  show($("logout"), !!user);
+  if (!user) {
+    unsubs.forEach(u => u()); unsubs = [];
+    setMode("login");                                   // after logging out, show a clean log-in form
+    $("password").value = ""; $("name").value = "";
+    $("hello").textContent = "Hi!"; $("points").textContent = "0";
+    if (hasPending()) banner("info", "You have a point to collect!", "Log in or sign up and it will be added to your account.");
+    return;
+  }
+  // make sure the account has its points record (e.g. made before the name step finished)
+  const ref = doc(db, "users", user.uid);
+  if (!(await getDoc(ref)).exists()) {
+    await setDoc(ref, { name: user.displayName || "Recycler", points: 0, created: serverTimestamp() });
+  }
+  listen(user.uid);
+  const pending = takePending();
+  if (pending) claim(pending);
+});
+</script>
+</body>
+</html>
